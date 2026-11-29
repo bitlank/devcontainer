@@ -1,5 +1,7 @@
 FROM debian:latest
 
+ENV DEBIAN_FRONTEND=noninteractive
+
 # System packages
 RUN apt-get update && apt-get install -y \
     unzip curl git sudo ca-certificates gnupg lsb-release \
@@ -75,5 +77,9 @@ RUN { \
 USER root
 COPY dev-entrypoint.sh /usr/local/bin/dev-entrypoint.sh
 RUN chmod +x /usr/local/bin/dev-entrypoint.sh
+
+# Build-only; don't leave noninteractive apt in the runtime image.
+ENV DEBIAN_FRONTEND=
+
 ENTRYPOINT ["/usr/local/bin/dev-entrypoint.sh"]
 CMD ["bash"]
