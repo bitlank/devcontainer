@@ -1,10 +1,7 @@
-FROM ubuntu:26.04
+FROM debian:latest
 
-# Ubuntu 26.04 defaults to Rust coreutils, whose env rejects npm's shebang
-# during arm64 builds under QEMU. Select Ubuntu's GNU coreutils provider.
-RUN apt-get update \
-    && apt-get install -y --allow-remove-essential coreutils-from-gnu coreutils-from-uutils- \
-    && apt-get install -y \
+# System packages
+RUN apt-get update && apt-get install -y \
     unzip curl git sudo ca-certificates gnupg lsb-release \
     python3 python3-pip python3-venv \
     ripgrep jq vim file \
@@ -22,10 +19,10 @@ RUN curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
 
 # Docker CLI
 RUN install -m 0755 -d /etc/apt/keyrings \
-    && curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+    && curl -fsSL https://download.docker.com/linux/debian/gpg \
        | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
-       https://download.docker.com/linux/ubuntu resolute stable" \
+       https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
        > /etc/apt/sources.list.d/docker.list \
     && apt-get update && apt-get install -y docker-ce-cli \
     && rm -rf /var/lib/apt/lists/*
@@ -49,9 +46,7 @@ RUN mkdir -p /etc/codex /etc/claude-code \
 
 # Lean `dev` user (UID/GID 1000, sudo only). Entrypoint remaps to the host
 # UID/GID at start so bind-mounted project/state dirs are writable.
-RUN userdel -r ubuntu || true \
-    && groupdel ubuntu || true \
-    && groupadd -g 1000 dev \
+RUN groupadd -g 1000 dev \
     && useradd -m -u 1000 -g 1000 -G sudo -s /bin/bash dev \
     && echo "dev ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
