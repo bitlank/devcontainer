@@ -26,7 +26,9 @@ new_uid="$(id -u dev)"
 new_gid="$(id -g dev)"
 if [ "$new_uid" != "$cur_uid" ] || [ "$new_gid" != "$cur_gid" ]; then
   # -xdev: do not descend into bind mounts under /home/dev (e.g. .cursor, .claude, .codex).
-  find /home/dev -xdev -exec chown -h "$new_uid:$new_gid" {} +
+  # Skip mountpoint inodes themselves: -xdev still emits them, and chown on a :ro
+  # bind (e.g. .gitconfig) fails with EROFS; chown on RW binds would flip host ownership.
+  find /home/dev -xdev ! -exec mountpoint -q {} \; -exec chown -h "$new_uid:$new_gid" {} +
 fi
 
 # Seed home-only agent defaults when the bind-mounted state path is empty.
