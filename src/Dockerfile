@@ -56,7 +56,9 @@ RUN groupadd -g 1000 dev \
 ENV DOCKER_CLI_HINTS=false
 
 WORKDIR /workspace
+
 USER dev
+RUN mkdir -p /home/dev/.config
 
 # Cursor Agent CLI (installs to ~/.local; file store — no keychain in containers)
 ENV PATH="/home/dev/.local/bin:${PATH}"
