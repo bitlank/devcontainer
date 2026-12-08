@@ -34,7 +34,8 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 COPY --from=ghcr.io/astral-sh/uv:latest /uvx /usr/local/bin/uvx
 
 # Claude Code + Codex
-RUN npm install -g @anthropic-ai/claude-code@latest @openai/codex@latest
+RUN npm install -g @anthropic-ai/claude-code@latest @openai/codex@latest \
+    && npm cache clean --force
 
 # Agent defaults (system policy under /etc — not covered by .dev/state mounts).
 # Docker provides the sandbox boundary; Codex/Claude inner sandboxes are redundant
