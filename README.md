@@ -19,6 +19,8 @@ Launch a shell:
 
 This pulls `ghcr.io/bitlank/devcontainer:latest` and drops you into a container with `/workspace` mounted to your project directory. No other setup required.
 
+Local Codex sessions launched with `codex` use `--no-daemon` by default.
+
 Update the launcher script:
 
 ```bash
