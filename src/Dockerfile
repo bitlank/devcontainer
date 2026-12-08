@@ -47,25 +47,43 @@ RUN mkdir -p /etc/codex /etc/claude-code \
     && cp /usr/share/devcontainer/defaults/claude/managed-settings.json \
          /etc/claude-code/managed-settings.json
 
-# Lean `dev` user (UID/GID 1000, sudo only). Entrypoint remaps to the host
-# UID/GID at start so bind-mounted project/state dirs are writable.
+# Lean dev user. Entrypoint remaps UID/GID to match the host.
 RUN groupadd -g 1000 dev \
     && useradd -m -u 1000 -g 1000 -G sudo -s /bin/bash dev \
     && echo "dev ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
-# Silence Docker CLI "What's next" hints
 ENV DOCKER_CLI_HINTS=false
+ENV AGENT_CLI_CREDENTIAL_STORE=file
+ENV PATH="/home/dev/.local/bin:${PATH}"
 
 WORKDIR /workspace
 
-USER dev
-RUN mkdir -p /home/dev/.config
-
-# Cursor Agent CLI (installs to ~/.local; file store — no keychain in containers)
-ENV PATH="/home/dev/.local/bin:${PATH}"
-ENV AGENT_CLI_CREDENTIAL_STORE=file
-RUN curl -fsSL https://cursor.com/install | bash \
-    && agent --version
+# Cursor Agent CLI.
+# Install outside /home/dev to avoid OverlayFS copy-up during UID/GID remapping.
+# Preserve Cursor's expected installation path using a symlink.
+# Keep application files root-owned and disable runtime automatic updates.
+RUN set -eu; \
+    install -d -o dev -g dev /usr/local/share/cursor-agent; \
+    runuser -u dev -- mkdir -p /home/dev/.config /home/dev/.local/share; \
+    runuser -u dev -- ln -s /usr/local/share/cursor-agent \
+        /home/dev/.local/share/cursor-agent; \
+    curl -fsSL https://cursor.com/install | runuser -u dev -- bash; \
+    chown -R root:root /usr/local/share/cursor-agent; \
+    chmod -R a+rX /usr/local/share/cursor-agent; \
+    launcher="$(readlink -f /home/dev/.local/bin/agent)"; \
+    case "$launcher" in \
+        /usr/local/share/cursor-agent/*) ;; \
+        *) echo "Unexpected Cursor launcher: $launcher" >&2; exit 1 ;; \
+    esac; \
+    printf '%s\n' \
+        '#!/bin/sh' \
+        "exec \"$launcher\" --disable-auto-update \"\$@\"" \
+        > /usr/local/bin/agent; \
+    chmod 755 /usr/local/bin/agent; \
+    ln -sf /usr/local/bin/agent /usr/local/bin/cursor-agent; \
+    runuser -u dev -- ln -sf /usr/local/bin/agent /home/dev/.local/bin/agent; \
+    runuser -u dev -- ln -sf /usr/local/bin/agent /home/dev/.local/bin/cursor-agent; \
+    runuser -u dev -- /usr/local/bin/agent --version
 
 # Bash config (history file bind-mounted by devcontainer.sh)
 RUN { \
@@ -74,10 +92,10 @@ RUN { \
       echo 'HISTSIZE=10000'; \
       echo 'HISTFILESIZE=20000'; \
       echo 'shopt -s histappend'; \
-    } > /home/dev/.bashrc
+    } > /home/dev/.bashrc \
+    && chown dev:dev /home/dev/.bashrc
 
-# Entrypoint runs as root, remaps `dev`, then exec's the user command.
-USER root
+# Entrypoint runs as root, remaps dev, then execs the user command.
 COPY dev-entrypoint.sh /usr/local/bin/dev-entrypoint.sh
 RUN chmod +x /usr/local/bin/dev-entrypoint.sh
 
