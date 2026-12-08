@@ -62,6 +62,7 @@ WORKDIR /workspace
 # Install outside /home/dev to avoid OverlayFS copy-up during UID/GID remapping.
 # Preserve Cursor's expected installation path using a symlink.
 # Keep application files root-owned and disable runtime automatic updates.
+COPY --chmod=755 cursor-launcher.sh /usr/local/bin/agent
 RUN set -eu; \
     install -d -o dev -g dev /usr/local/share/cursor-agent; \
     runuser -u dev -- mkdir -p /home/dev/.config /home/dev/.local/share; \
@@ -75,11 +76,7 @@ RUN set -eu; \
         /usr/local/share/cursor-agent/*) ;; \
         *) echo "Unexpected Cursor launcher: $launcher" >&2; exit 1 ;; \
     esac; \
-    printf '%s\n' \
-        '#!/bin/sh' \
-        "exec \"$launcher\" --disable-auto-update \"\$@\"" \
-        > /usr/local/bin/agent; \
-    chmod 755 /usr/local/bin/agent; \
+    ln -s "$launcher" /usr/local/share/cursor-agent/launcher; \
     ln -sf /usr/local/bin/agent /usr/local/bin/cursor-agent; \
     runuser -u dev -- ln -sf /usr/local/bin/agent /home/dev/.local/bin/agent; \
     runuser -u dev -- ln -sf /usr/local/bin/agent /home/dev/.local/bin/cursor-agent; \
