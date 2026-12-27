@@ -33,21 +33,25 @@ RUN install -m 0755 -d /etc/apt/keyrings \
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 COPY --from=ghcr.io/astral-sh/uv:latest /uvx /usr/local/bin/uvx
 
-# Claude Code + Codex
-RUN npm install -g @anthropic-ai/claude-code@latest @openai/codex@latest \
+# Claude Code + Codex + OpenCode
+RUN npm install -g @anthropic-ai/claude-code@latest @openai/codex@latest @opencode/cli@latest \
     && npm cache clean --force
 COPY --chmod=755 codex-launcher.sh /usr/local/bin/codex
-RUN codex --version
+RUN claude --version && codex --version && opencode --version
 
 # Agent defaults (system policy under /etc — not covered by .dev/state mounts).
-# Docker provides the sandbox boundary; Codex/Claude inner sandboxes are redundant
-# here, so both run fully allowed. Cursor has no /etc path — entrypoint seeds
-# ~/.cursor/cli-config.json if missing (bind-mounted from .dev/state).
+# Docker provides the sandbox boundary; Codex/Claude inner sandboxes are
+# redundant here, so both run fully allowed. OpenCode already allows tools by
+# default; /etc/opencode disables updates and allows .env reads. Cursor has no
+# /etc path — entrypoint seeds ~/.cursor/cli-config.json if missing
+# (bind-mounted from .dev/state).
 COPY defaults/ /usr/share/devcontainer/defaults/
-RUN mkdir -p /etc/codex /etc/claude-code \
+RUN mkdir -p /etc/codex /etc/claude-code /etc/opencode \
     && cp /usr/share/devcontainer/defaults/codex/config.toml /etc/codex/config.toml \
     && cp /usr/share/devcontainer/defaults/claude/managed-settings.json \
-         /etc/claude-code/managed-settings.json
+         /etc/claude-code/managed-settings.json \
+    && cp /usr/share/devcontainer/defaults/opencode/opencode.json \
+         /etc/opencode/opencode.json
 
 # Lean dev user. Entrypoint remaps UID/GID to match the host.
 RUN groupadd -g 1000 dev \
