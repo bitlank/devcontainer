@@ -9,7 +9,8 @@ Base devcontainer image + launcher scripts, published to GHCR and GitHub Release
 - `src/dev-entrypoint.sh` — remaps `dev` to `HOST_UID`/`HOST_GID` (groupmod only when GID free), `chown -xdev` on `/home/dev`, seeds missing home-only defaults, then `exec runuser -u dev`.
 - `src/devcontainer.sh` — launcher that runs the image with a Docker-in-Docker sidecar. **Source of truth for the launcher.** Passes `HOST_UID`/`HOST_GID` from the host.
 - `dev.sh` — thin bootstrap users curl into their project; downloads the latest `devcontainer.sh` release into `.dev/devcontainer.sh` and execs it.
-- `.github/workflows/publish.yaml` — on tag `v*`: builds `src/` for linux/amd64+arm64, pushes to ghcr.io, attaches `src/devcontainer.sh` + `dev.sh` as release assets. No local build/test pipeline — publishing is tag-driven.
+- `.github/workflows/publish.yaml` — on tag `v*`: builds `src/` for linux/amd64+arm64, pushes to ghcr.io, attaches `src/devcontainer.sh` + `dev.sh` as release assets.
+- `.github/workflows/nightly.yaml` — daily cron + `workflow_dispatch`: no-cache rebuild of `src/` for linux/amd64+arm64, pushes `:latest` and a UTC date tag (`YYYY-MM-DD`) to ghcr.io. Does not create a GitHub Release. No local build/test pipeline.
 - `README.md` — user-facing docs for `.dev/` project customization (volumes/ports/env/Dockerfile). Read it before changing user-facing behavior.
 
 ## Editing rules
