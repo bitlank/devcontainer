@@ -137,7 +137,7 @@ load_volumes() {
 # Default per-user state under .dev/state/ (trailing / = dir, *.json = {}, else file).
 # Mount: ./.dev/state/<item> → /home/dev/<item>. Used only to seed a new volumes file;
 # bump SCHEMA_VERSION when adding items so existing .dev/volumes pick them up.
-STATE_ITEMS=(.bash_history .claude/ .claude.json .cursor/ .config/cursor/ .codex/ .config/opencode/ .local/share/opencode/ .local/state/opencode/)
+STATE_ITEMS=(.bash_history .claude/ .claude.json .cursor/ .config/cursor/ .codex/ .config/opencode/ .local/share/opencode/)
 
 state_mount_spec() {
   local item="$1"
