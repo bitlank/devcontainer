@@ -33,11 +33,13 @@ RUN install -m 0755 -d /etc/apt/keyrings \
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 COPY --from=ghcr.io/astral-sh/uv:latest /uvx /usr/local/bin/uvx
 
-# Claude Code + Codex + OpenCode
+# Claude Code + Codex + OpenCode + Pi
 RUN npm install -g @anthropic-ai/claude-code@latest @openai/codex@latest @opencode/cli@latest \
     && npm cache clean --force
+RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent@latest \
+    && npm cache clean --force
 COPY --chmod=755 codex-launcher.sh /usr/local/bin/codex
-RUN claude --version && codex --version && opencode --version
+RUN claude --version && codex --version && opencode --version && pi --version
 
 # Agent defaults (system policy under /etc — not covered by .dev/state mounts).
 # Docker provides the sandbox boundary; Codex/Claude inner sandboxes are
@@ -60,6 +62,7 @@ RUN groupadd -g 1000 dev \
 
 ENV DOCKER_CLI_HINTS=false
 ENV AGENT_CLI_CREDENTIAL_STORE=file
+ENV PI_SKIP_VERSION_CHECK=1
 ENV PATH="/home/dev/.local/bin:${PATH}"
 
 WORKDIR /workspace

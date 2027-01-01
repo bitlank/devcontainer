@@ -25,7 +25,7 @@ fi
 new_uid="$(id -u dev)"
 new_gid="$(id -g dev)"
 if [ "$new_uid" != "$cur_uid" ] || [ "$new_gid" != "$cur_gid" ]; then
-  # -xdev: do not descend into bind mounts under /home/dev (e.g. .cursor, .claude, .codex, .config/opencode).
+  # -xdev: do not descend into bind mounts under /home/dev (e.g. .cursor, .claude, .codex, .config/opencode, .pi).
   # Skip mountpoint inodes themselves: -xdev still emits them, and chown on a :ro
   # bind (e.g. .gitconfig) fails with EROFS; chown on RW binds would flip host ownership.
   find /home/dev -xdev ! -exec mountpoint -q {} \; -exec chown -h "$new_uid:$new_gid" {} +
@@ -33,6 +33,7 @@ fi
 
 # Seed home-only agent defaults when the bind-mounted state path is empty.
 # System-policy tools (Codex, Claude, OpenCode) are installed under /etc at image build.
+# Cursor and Pi have no /etc path, so their defaults are seeded here.
 # Create as `dev` (already remapped to HOST_UID) so bind-mounted state dirs
 # aren't left root-owned on the host.
 seed_if_missing() {
@@ -49,6 +50,9 @@ seed_if_missing \
 seed_if_missing \
   /usr/share/devcontainer/defaults/cursor/workspace-trusted.json \
   /home/dev/.cursor/projects/workspace/.workspace-trusted
+seed_if_missing \
+  /usr/share/devcontainer/defaults/pi/settings.json \
+  /home/dev/.pi/agent/settings.json
 
 # Default to an interactive shell when CMD was cleared (e.g. a child image
 # redeclared ENTRYPOINT, which resets CMD to empty in Docker).

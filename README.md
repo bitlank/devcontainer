@@ -1,6 +1,6 @@
 # devcontainer
 
-Docker-based dev environment with Claude Code, Codex, Cursor Agent, OpenCode, Node.js, Python, and Docker-in-Docker.
+Docker-based dev environment with Claude Code, Codex, Cursor Agent, OpenCode, Pi, Node.js, Python, and Docker-in-Docker.
 
 ## Quick start
 
@@ -37,7 +37,7 @@ All customization lives in `.dev/` inside your project. Nothing in the project r
   volumes           # optional, one -v value per line
   ports             # optional, one -p value per line
   env               # optional, env file passed to docker
-  state/            # per-user state (claude/cursor/codex/opencode config+auth, bash history) — gitignore
+  state/            # per-user state (claude/cursor/codex/opencode/pi config+auth, bash history) — gitignore
   version           # layout schema version (managed automatically)
   devcontainer.sh   # downloaded by dev.sh — gitignore
 ```

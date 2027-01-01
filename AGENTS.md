@@ -4,8 +4,8 @@ Base devcontainer image + launcher scripts, published to GHCR and GitHub Release
 
 ## Layout
 
-- `src/Dockerfile` — base image (`ghcr.io/bitlank/devcontainer:latest`): Debian (latest), Node 22, Python + uv, Docker CLI, Claude Code, Codex, Cursor Agent CLI, OpenCode. Lean `dev` user (UID 1000 + sudo); starts as root via entrypoint.
-- `src/defaults/` — agent default configs baked into the image (`/usr/share/devcontainer/defaults/`). System policy at build time: Codex → `/etc/codex`, Claude → `/etc/claude-code`, OpenCode → `/etc/opencode`. Cursor has no `/etc` path; entrypoint seed-if-missing copies `cursor/cli-config.json` (yolo) and trusts `/workspace` via `projects/workspace/.workspace-trusted` when absent.
+- `src/Dockerfile` — base image (`ghcr.io/bitlank/devcontainer:latest`): Debian (latest), Node 22, Python + uv, Docker CLI, Claude Code, Codex, Cursor Agent CLI, OpenCode, Pi. Lean `dev` user (UID 1000 + sudo); starts as root via entrypoint.
+- `src/defaults/` — agent default configs baked into the image (`/usr/share/devcontainer/defaults/`). System policy at build time: Codex → `/etc/codex`, Claude → `/etc/claude-code`, OpenCode → `/etc/opencode`. Cursor and Pi have no `/etc` path; entrypoint seed-if-missing copies `cursor/cli-config.json` (yolo), trusts `/workspace` via `projects/workspace/.workspace-trusted`, and copies `pi/settings.json` (project trust always) when absent.
 - `src/dev-entrypoint.sh` — remaps `dev` to `HOST_UID`/`HOST_GID` (groupmod only when GID free), `chown -xdev` on `/home/dev`, seeds missing home-only defaults, then `exec runuser -u dev`.
 - `src/devcontainer.sh` — launcher that runs the image with a Docker-in-Docker sidecar. **Source of truth for the launcher.** Passes `HOST_UID`/`HOST_GID` from the host.
 - `dev.sh` — thin bootstrap users curl into their project; downloads the latest `devcontainer.sh` release into `.dev/devcontainer.sh` and execs it.
